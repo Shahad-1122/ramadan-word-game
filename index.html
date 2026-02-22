@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>لعبة رمضان - بحث كلمات</title>
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: linear-gradient(to bottom, #2c1a47, #4b2c6b);
+    color: white;
+}
+h1 {
+    margin-top: 20px;
+}
+#grid {
+    display: grid;
+    grid-template-columns: repeat(10, 40px);
+    justify-content: center;
+    margin-top: 20px;
+}
+.cell {
+    width: 40px;
+    height: 40px;
+    border: 1px solid gold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-weight: bold;
+    background-color: #3b235a;
+}
+.cell.selected {
+    background-color: gold;
+    color: black;
+}
+#timer {
+    font-size: 20px;
+    margin-top: 10px;
+}
+#message {
+    font-size: 22px;
+    margin-top: 20px;
+    color: #ffd700;
+}
+</style>
+</head>
+<body>
+
+<h1>🌙 لعبة رمضان - بحث الكلمات 🌙</h1>
+<div id="timer">الوقت: 0 ثانية</div>
+<div id="grid"></div>
+<div id="message"></div>
+
+<script>
+const words = ["هلال","فانوس","صيام","فطور","سحور","مسجد","تراويح","قرآن","تمر","زكاة"];
+const gridSize = 10;
+const grid = document.getElementById("grid");
+let selectedWord = "";
+let foundWords = [];
+let time = 0;
+
+const letters = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي";
+
+function randomLetter() {
+    return letters[Math.floor(Math.random() * letters.length)];
+}
+
+let gridArray = [];
+
+for (let i = 0; i < gridSize; i++) {
+    gridArray[i] = [];
+    for (let j = 0; j < gridSize; j++) {
+        gridArray[i][j] = randomLetter();
+    }
+}
+
+function placeWord(word) {
+    let row = Math.floor(Math.random() * gridSize);
+    let col = Math.floor(Math.random() * (gridSize - word.length));
+    for (let i = 0; i < word.length; i++) {
+        gridArray[row][col + i] = word[i];
+    }
+}
+
+words.forEach(placeWord);
+
+for (let i = 0; i < gridSize; i++) {
+    for (let j = 0; j < gridSize; j++) {
+        const cell = document.createElement("div");
+        cell.classList.add("cell");
+        cell.textContent = gridArray[i][j];
+        cell.addEventListener("click", () => {
+            cell.classList.toggle("selected");
+            selectedWord += cell.textContent;
+
+            if (words.includes(selectedWord) && !foundWords.includes(selectedWord)) {
+                foundWords.push(selectedWord);
+                selectedWord = "";
+
+                if (foundWords.length === words.length) {
+                    document.getElementById("message").innerHTML =
+                    "🌙✨ رمضان مبارك يا شهد! فزتي ✨🌙";
+                }
+            }
+        });
+        grid.appendChild(cell);
+    }
+}
+
+setInterval(() => {
+    time++;
+    document.getElementById("timer").textContent = "الوقت: " + time + " ثانية";
+}, 1000);
+
+</script>
+
+</body>
+</html>
